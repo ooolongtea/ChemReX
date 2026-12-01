@@ -5,9 +5,6 @@
 **Official Inference Pipeline and Evaluation Artifacts for IEEE BIBM 2026**
 
 Xingyu Zhou, Xiaohong Zhang, Yuqin Xia, Tao Guo, Jinhe Gou, Haotian Zou, Meng Yan
-
-[![Conference](https://img.shields.io/badge/IEEE%20BIBM-2026-00629B.svg)](#citation)
-[![Release](https://img.shields.io/badge/Release-bibm2026--paper-2EA44F.svg)](#overview)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.9-3776AB.svg)](#environment-setup)
 [![Framework](https://img.shields.io/badge/Inference-PyTorch%20%7C%20vLLM-EE4C2C.svg)](#environment-setup)
 
@@ -28,34 +25,18 @@ Chemical synthesis procedures in drug-discovery patents frequently span bilingua
 - **Compound Standardization & Cross-Modal Coreference (M3):** Standardizes named chemical entities via a name-to-SMILES cascade (LLM normalization + OPSIN / PubChem / CIR) and resolves text-side alphanumeric identifiers against the image-side dictionary.
 - **Validation-Aware Record Construction (M4):** Applies advisory field-constraint checks together with RXNMapper atom-mapping screening and conservative local participant correction.
 
-> [!NOTE]
-> **Release Scope (`bibm2026-paper`)**
->
-> This repository is the `bibm2026-paper` source snapshot for the IEEE BIBM 2026 paper (derived from review snapshot `22d4cbf`, with saved evaluation reports and predictions archived from repository history `68c7d12`).
-> - **Included:** Full inference pipeline (`pipeline/`, `run_pipeline.py`), prompt templates, the Swern oxidation worked example (`examples/swern_oxidation/`), the leakage-audited grouped benchmark test split (`data/seed-67-grouped/test.json`), OpenExp-500 grounding gold annotations and predictions, and evaluation/plotting scripts (`eval/`).
-> - **Not bundled:** Model checkpoints (Qwen3-8B base model, `qwen3-lora-08` LoRA adapter, and external MolDetect / MolScribe / RxnScribe checkpoints) and training scripts. The ChemReX LoRA adapter weights and training code are planned for a future release.
-
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    T["Experimental Text (EN / ZH)"] --> M1["M1: Text Extraction<br/>7 NER Fields + Action Sequence<br/>(Qwen3-8B + LoRA / OpenAI-compatible LLM)"]
-    I["Reaction Scheme Images<br/>(Optional)"] --> M2["M2: Scheme Image Mining<br/>MolDetect + RxnScribe + MolScribe + PaddleOCR<br/>→ dict_result (ID → SMILES)"]
-    M1 --> M3["M3: Standardization & Coreference<br/>Name → SMILES Cascade (OPSIN / PubChem / CIR)<br/>+ Identifier → Image SMILES Grounding"]
-    M2 --> M3
-    M3 --> M4["M4: Reaction Validation<br/>Field-Constraint Checks<br/>+ RXNMapper Screening & Conservative Repair"]
-    M4 --> O["Structure-Grounded<br/>Reaction Record (JSON)"]
-```
 
-| Module | CLI Subcommand | Core Components | Source Directory |
-| :--- | :--- | :--- | :--- |
-| **M1 — Text Extraction** | `extract` | Qwen3-8B + LoRA (`qwen3-lora-08`) via vLLM, or OpenAI-compatible API presets; bilingual `v1` prompts | [`pipeline/extraction/`](pipeline/extraction/) |
-| **M2 — Scheme Image Mining** | `image` | MolDetect (molecule/label detection), MolScribe (OCSR), PaddleOCR (label OCR), RxnScribe (reaction schemes) | [`pipeline/image/`](pipeline/image/) |
-| **M3 — Standardization & Coreference** | `standardize`, `coref` | LLM name normalization + OPSIN / PubChem / CIR cascade; `ID → SMILES` coreference resolution | [`pipeline/standardize/`](pipeline/standardize/), [`pipeline/coref/`](pipeline/coref/) |
-| **M4 — Reaction Validation** | `validate` | Advisory field-constraint checks + RXNMapper mapping-guided screening and conservative participant repair | [`pipeline/validation/`](pipeline/validation/) |
-| **Orchestrator** | `chain` | Lazy, modular execution of any subset (`extract+image+coref+validate`) on a single text segment | [`run_pipeline.py`](run_pipeline.py), [`pipeline/pipeline.py`](pipeline/pipeline.py) |
+| Module                                  | CLI Subcommand         | Core Components                                                                                             | Source Directory                                                                       |
+| :-------------------------------------- | :--------------------- | :---------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| **M1 — Text Extraction**               | `extract`              | Qwen3-8B + LoRA (`qwen3-lora-08`) via vLLM, or OpenAI-compatible API presets; bilingual `v1` prompts        | [`pipeline/extraction/`](pipeline/extraction/)                                         |
+| **M2 — Scheme Image Mining**           | `image`                | MolDetect (molecule/label detection), MolScribe (OCSR), PaddleOCR (label OCR), RxnScribe (reaction schemes) | [`pipeline/image/`](pipeline/image/)                                                   |
+| **M3 — Standardization & Coreference** | `standardize`, `coref` | LLM name normalization + OPSIN / PubChem / CIR cascade;`ID → SMILES` coreference resolution                | [`pipeline/standardize/`](pipeline/standardize/), [`pipeline/coref/`](pipeline/coref/) |
+| **M4 — Reaction Validation**           | `validate`             | Advisory field-constraint checks + RXNMapper mapping-guided screening and conservative participant repair   | [`pipeline/validation/`](pipeline/validation/)                                         |
+| **Orchestrator**                        | `chain`                | Lazy, modular execution of any subset (`extract+image+coref+validate`) on a single text segment             | [`run_pipeline.py`](run_pipeline.py), [`pipeline/pipeline.py`](pipeline/pipeline.py)   |
 
 ---
 
@@ -65,34 +46,36 @@ flowchart LR
 
 Evaluated using the unified evaluator ([`eval/eval.py`](eval/eval.py)) across 7 NER fields and procedural action sequences (BERTScore computed with `FacebookAI/xlm-roberta-large`, `num_layers=17`). These results correspond to **Table II** and **Fig. 3** in the paper; full breakdowns are archived in [`eval/eval_reports/results_summary.md`](eval/eval_reports/results_summary.md) and [`eval/eval_reports/cross_lingual_heatmap.pdf`](eval/eval_reports/cross_lingual_heatmap.pdf).
 
-| Model | NER Avg F1 (%) | EN Avg F1 (%) | ZH Avg F1 (%) | Action BLEU-4 (%) | Action EM (%) | BERTScore F1 (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| ChemLLM-7B-SFT | 66.47 | 61.19 | 71.41 | 24.80 | 5.06 | 90.23 |
-| ChemDFM-v1.5-8B | 67.72 | 70.72 | 64.02 | 17.35 | 0.29 | 86.73 |
-| Qwen-Plus | 65.16 | 61.23 | 68.89 | 36.69 | 18.61 | 91.56 |
-| DeepSeek-V4-Pro | 72.77 | 73.10 | 71.93 | 35.58 | 12.65 | 94.00 |
-| DeepSeek-V3 | 73.88 | 71.60 | 75.87 | 45.37 | 26.24 | 92.95 |
-| GPT-4o | 74.52 | 74.13 | 74.37 | 43.18 | 21.23 | 93.17 |
-| Qwen3-8B Base | 76.76 | 75.78 | 77.34 | 40.67 | 13.42 | 93.36 |
-| Qwen3-8B + ReactionSeek | 82.61 | 84.23 | 80.32 | — | — | — |
-| Qwen3-8B LoRA + ReactionSeek | 91.78 | 93.04 | 90.17 | — | — | — |
-| **ChemReX (Qwen3-8B LoRA)** | **92.86** | **93.85** | **91.53** | **83.24** | **55.20** | **98.86** |
+
+| Model                        | NER Avg F1 (%) | EN Avg F1 (%) | ZH Avg F1 (%) | Action BLEU-4 (%) | Action EM (%) | BERTScore F1 (%) |
+| :--------------------------- | :------------: | :-----------: | :-----------: | :---------------: | :-----------: | :--------------: |
+| ChemLLM-7B-SFT               |     66.47     |     61.19     |     71.41     |       24.80       |     5.06     |      90.23      |
+| ChemDFM-v1.5-8B              |     67.72     |     70.72     |     64.02     |       17.35       |     0.29     |      86.73      |
+| Qwen-Plus                    |     65.16     |     61.23     |     68.89     |       36.69       |     18.61     |      91.56      |
+| DeepSeek-V4-Pro              |     72.77     |     73.10     |     71.93     |       35.58       |     12.65     |      94.00      |
+| DeepSeek-V3                  |     73.88     |     71.60     |     75.87     |       45.37       |     26.24     |      92.95      |
+| GPT-4o                       |     74.52     |     74.13     |     74.37     |       43.18       |     21.23     |      93.17      |
+| Qwen3-8B Base                |     76.76     |     75.78     |     77.34     |       40.67       |     13.42     |      93.36      |
+| Qwen3-8B + ReactionSeek      |     82.61     |     84.23     |     80.32     |        —        |      —      |        —        |
+| Qwen3-8B LoRA + ReactionSeek |     91.78     |     93.04     |     90.17     |        —        |      —      |        —        |
+| **ChemReX (Qwen3-8B LoRA)**  |   **92.86**   |   **93.85**   |   **91.53**   |     **83.24**     |   **55.20**   |    **98.86**    |
 
 <details>
 <summary><b>Per-Field NER F1 (%) Breakdown across the 7 Reaction Fields</b></summary>
 
-| Model | Product | Starting Material | Reagent/Catalyst | Solvent | Temperature | Time | Yield |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ChemLLM-7B-SFT | 73.70 | 67.20 | 50.26 | 71.96 | 51.09 | 73.74 | 77.30 |
-| ChemDFM-v1.5-8B | 77.04 | 56.00 | 51.74 | 71.41 | 62.30 | 75.43 | 80.14 |
-| Qwen-Plus | 88.94 | 71.41 | 57.93 | 74.45 | 57.38 | 63.24 | 42.79 |
-| DeepSeek-V4-Pro | 89.14 | 65.16 | 56.69 | 74.49 | 59.13 | 66.82 | 97.95 |
-| DeepSeek-V3 | 87.25 | 79.28 | 46.28 | 69.00 | 68.86 | 71.86 | 94.62 |
-| GPT-4o | 87.33 | 78.47 | 60.88 | 74.46 | 67.66 | 67.04 | 85.81 |
-| Qwen3-8B Base | 84.92 | 78.97 | 68.52 | 74.38 | 71.67 | 77.63 | 81.24 |
-| Qwen3-8B + ReactionSeek | 85.44 | 85.65 | 71.37 | 83.98 | 74.77 | 83.99 | 93.04 |
-| Qwen3-8B LoRA + ReactionSeek | 93.68 | 93.37 | 86.15 | 92.64 | 88.12 | 89.66 | 98.85 |
-| **ChemReX (Qwen3-8B LoRA)** | **94.72** | **94.40** | **87.57** | **93.03** | **91.04** | **90.41** | **98.87** |
+
+| Model                        |  Product  | Starting Material | Reagent/Catalyst |  Solvent  | Temperature |   Time   |   Yield   |
+| :--------------------------- | :-------: | :---------------: | :--------------: | :-------: | :---------: | :-------: | :-------: |
+| ChemLLM-7B-SFT               |   73.70   |       67.20       |      50.26      |   71.96   |    51.09    |   73.74   |   77.30   |
+| ChemDFM-v1.5-8B              |   77.04   |       56.00       |      51.74      |   71.41   |    62.30    |   75.43   |   80.14   |
+| Qwen-Plus                    |   88.94   |       71.41       |      57.93      |   74.45   |    57.38    |   63.24   |   42.79   |
+| DeepSeek-V4-Pro              |   89.14   |       65.16       |      56.69      |   74.49   |    59.13    |   66.82   |   97.95   |
+| DeepSeek-V3                  |   87.25   |       79.28       |      46.28      |   69.00   |    68.86    |   71.86   |   94.62   |
+| GPT-4o                       |   87.33   |       78.47       |      60.88      |   74.46   |    67.66    |   67.04   |   85.81   |
+| Qwen3-8B Base                |   84.92   |       78.97       |      68.52      |   74.38   |    71.67    |   77.63   |   81.24   |
+| Qwen3-8B + ReactionSeek      |   85.44   |       85.65       |      71.37      |   83.98   |    74.77    |   83.99   |   93.04   |
+| Qwen3-8B LoRA + ReactionSeek |   93.68   |       93.37       |      86.15      |   92.64   |    88.12    |   89.66   |   98.85   |
+| **ChemReX (Qwen3-8B LoRA)**  | **94.72** |     **94.40**     |    **87.57**    | **93.03** |  **91.04**  | **90.41** | **98.87** |
 
 </details>
 
@@ -100,25 +83,27 @@ Evaluated using the unified evaluator ([`eval/eval.py`](eval/eval.py)) across 7 
 
 Evaluates the full cross-modal grounding chain (`text identifier → figure label → molecule box → OCSR SMILES`) on **500 reactions** containing **1,085 text-present compound identifiers** spanning three citation styles (`dollar`, `compound`, and `angle`). Corresponds to **Table III** in the paper; see [`eval/end2end/experiment_report.md`](eval/end2end/experiment_report.md) and [`eval/end2end/outputs/grounding_eval_summary.csv`](eval/end2end/outputs/grounding_eval_summary.csv).
 
-| Evaluation Stage | Precision (%) | Recall (%) | F1 / Accuracy (%) | Notes |
-| :--- | :---: | :---: | :---: | :--- |
-| Text Identifier Recognition (M1) | 89.40 | 96.41 | 92.77 | Normalized identifier set |
-| Figure Label Detection (M2) | 100.00 | 98.53 | 99.26 | IoU ≥ 0.5 + center-point fallback |
-| Figure Label OCR (M2) | — | — | 100.00 | Exact Match (CER = 0.0000) |
-| Molecule Box Detection (M2) | 99.72 | 98.25 | 98.98 | Greedy matching at IoU ≥ 0.5 |
-| Label → Molecule Link (M2) | 99.72 | 98.25 | 98.98 | Joint label & box match |
-| OCSR on Matched Boxes (M2) | — | — | 79.88 / 91.36 | Strict isomeric / Relaxed non-isomeric EM (97.64% RDKit valid) |
-| **ID → SMILES Grounding (Primary)** | **81.36** | **77.24** | **79.24** | Strict canonical F1 (Relaxed F1 = **81.28%**) |
-| **Strict End-to-End Accuracy** | — | — | **77.14** | Full chain verified (837 / 1,085 identifiers) |
+
+| Evaluation Stage                     | Precision (%) | Recall (%) | F1 / Accuracy (%) | Notes                                                          |
+| :----------------------------------- | :-----------: | :--------: | :---------------: | :------------------------------------------------------------- |
+| Text Identifier Recognition (M1)     |     89.40     |   96.41   |       92.77       | Normalized identifier set                                      |
+| Figure Label Detection (M2)          |    100.00    |   98.53   |       99.26       | IoU ≥ 0.5 + center-point fallback                             |
+| Figure Label OCR (M2)                |      —      |     —     |      100.00      | Exact Match (CER = 0.0000)                                     |
+| Molecule Box Detection (M2)          |     99.72     |   98.25   |       98.98       | Greedy matching at IoU ≥ 0.5                                  |
+| Label → Molecule Link (M2)          |     99.72     |   98.25   |       98.98       | Joint label & box match                                        |
+| OCSR on Matched Boxes (M2)           |      —      |     —     |   79.88 / 91.36   | Strict isomeric / Relaxed non-isomeric EM (97.64% RDKit valid) |
+| **ID → SMILES Grounding (Primary)** |   **81.36**   | **77.24** |     **79.24**     | Strict canonical F1 (Relaxed F1 =**81.28%**)                   |
+| **Strict End-to-End Accuracy**       |      —      |     —     |     **77.14**     | Full chain verified (837 / 1,085 identifiers)                  |
 
 ### 3. Grouped Bilingual Benchmark Split & Leakage Audit
 
 The bilingual multi-task corpus aggregates **82,972** reaction-level instances from CPREX, USPTO-ORD, and CHEMU using `GroupShuffleSplit` on `group_id` (`seed=67`), with **zero text, group, or patent overlap** across splits ([`data/seed-67-grouped/dataset_stats.json`](data/seed-67-grouped/dataset_stats.json), [`data/seed-67-grouped/leakage_audit.json`](data/seed-67-grouped/leakage_audit.json)).
 
-| Split | Total | NER | Action | EN | ZH | CPREX | USPTO-ORD | CHEMU | Included in Repo |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| Train | 66,505 | 33,771 | 32,734 | 31,603 | 34,902 | 34,902 | 30,570 | 1,033 | — |
-| Valid | 8,197 | 4,162 | 4,035 | 4,017 | 4,180 | 4,180 | 3,890 | 127 | — |
+
+| Split    |     Total |       NER |    Action |        EN |        ZH |     CPREX | USPTO-ORD |   CHEMU |               Included in Repo               |
+| :------- | --------: | --------: | --------: | --------: | --------: | --------: | --------: | ------: | :-------------------------------------------: |
+| Train    |    66,505 |    33,771 |    32,734 |    31,603 |    34,902 |    34,902 |    30,570 |   1,033 |                      —                      |
+| Valid    |     8,197 |     4,162 |     4,035 |     4,017 |     4,180 |     4,180 |     3,890 |     127 |                      —                      |
 | **Test** | **8,270** | **4,199** | **4,071** | **3,970** | **4,300** | **4,300** | **3,842** | **128** | [`test.json`](data/seed-67-grouped/test.json) |
 
 ---
@@ -219,11 +204,12 @@ conda run -n paddle python -m pip install paddleocr==3.5.0 paddlex==3.5.0 opencv
 
 Provide the external image model checkpoints via environment variables, or place all three files in a single directory referenced by `CHEMREX_MODELS_DIR` (defaults to `~/.retro_parser_models`):
 
-| Environment Variable | Default Filename | Component |
-| :--- | :--- | :--- |
-| `MOLDETECT_CKPT` | `coref_best_hf.ckpt` | Molecule & identifier label detection (MolDetect) |
-| `MOLSCRIBE_CKPT` | `swin_base_char_aux_1m.pth` | Molecular structure OCSR (MolScribe) |
-| `RXNSCRIBE_CKPT` | `pix2seq_reaction_full.ckpt` | Reaction scheme recognition (RxnScribe) |
+
+| Environment Variable | Default Filename             | Component                                         |
+| :------------------- | :--------------------------- | :------------------------------------------------ |
+| `MOLDETECT_CKPT`     | `coref_best_hf.ckpt`         | Molecule & identifier label detection (MolDetect) |
+| `MOLSCRIBE_CKPT`     | `swin_base_char_aux_1m.pth`  | Molecular structure OCSR (MolScribe)              |
+| `RXNSCRIBE_CKPT`     | `pix2seq_reaction_full.ckpt` | Reaction scheme recognition (RxnScribe)           |
 
 ---
 
