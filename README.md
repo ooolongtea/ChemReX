@@ -283,7 +283,7 @@ This writes `grounding_eval_summary.csv`, `grounding_eval_per_sample.jsonl`, and
 
 ### 2. Bilingual NER & Action Evaluation (Table II & Fig. 3)
 
-The commands below use the current test split of 8,270 instances with updated Chinese NER annotations. A subset of test examples was used to calibrate the annotation prompts and judge selection. To reproduce the paper results, use the test split from the paper release. [Current test split](data/seed-67-grouped/test.json) · [Paper test split](https://github.com/ooolongtea/ChemReX/blob/0fe4aaab8505db1d6372d701da7e098a4471a326/data/seed-67-grouped/test.json)
+The commands below use the current test split of 8,270 instances with updated Chinese NER annotations. A subset of test examples was used to calibrate the annotation prompts and judge selection. [Download the test split](data/seed-67-grouped/test.json)
 
 - **Evaluate a local Qwen3-8B + LoRA checkpoint:**
 
