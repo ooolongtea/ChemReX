@@ -1,51 +1,51 @@
 {
   "seed": 67,
   "train": {
-    "total": 66505,
+    "total": 66281,
     "by_task": {
-      "Action": 32734,
-      "NER": 33771
+      "Action": 32622,
+      "NER": 33659
     },
     "by_language": {
-      "ZH": 34902,
-      "EN": 31603
+      "EN": 31515,
+      "ZH": 34766
     },
     "by_source": {
-      "CPREX": 34902,
-      "USPTO-ORD": 30570,
-      "CHEMU": 1033
+      "CHEMU": 1033,
+      "CPREX": 34766,
+      "USPTO-ORD": 30482
     }
   },
   "valid": {
     "total": 8197,
     "by_task": {
-      "NER": 4162,
-      "Action": 4035
+      "Action": 4035,
+      "NER": 4162
     },
     "by_language": {
       "EN": 4017,
       "ZH": 4180
     },
     "by_source": {
-      "USPTO-ORD": 3890,
+      "CHEMU": 127,
       "CPREX": 4180,
-      "CHEMU": 127
+      "USPTO-ORD": 3890
     }
   },
   "test": {
     "total": 8270,
     "by_task": {
-      "NER": 4199,
-      "Action": 4071
+      "Action": 4071,
+      "NER": 4199
     },
     "by_language": {
       "EN": 3970,
       "ZH": 4300
     },
     "by_source": {
-      "USPTO-ORD": 3842,
+      "CHEMU": 128,
       "CPREX": 4300,
-      "CHEMU": 128
+      "USPTO-ORD": 3842
     }
   }
 }

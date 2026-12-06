@@ -98,14 +98,16 @@ Evaluates the full cross-modal grounding chain (`text identifier → figure labe
 
 ### 3. Grouped Bilingual Benchmark Split & Leakage Audit
 
-The bilingual multi-task corpus aggregates **82,972** reaction-level instances from CPREX, USPTO-ORD, and CHEMU using `GroupShuffleSplit` on `group_id` (`seed=67`), with **zero text, group, or patent overlap** across splits ([`data/seed-67-grouped/dataset_stats.json`](data/seed-67-grouped/dataset_stats.json), [`data/seed-67-grouped/leakage_audit.json`](data/seed-67-grouped/leakage_audit.json)).
+The bilingual multi-task corpus aggregates **82,748** reaction-level instances from CPREX, USPTO-ORD, and CHEMU using `GroupShuffleSplit` on `group_id` (`seed=67`), with **zero exact text, record ID, group ID, or patent ID overlap** across splits ([`data/seed-67-grouped/dataset_stats.json`](data/seed-67-grouped/dataset_stats.json), [`data/seed-67-grouped/leakage_audit.json`](data/seed-67-grouped/leakage_audit.json)).
 
 
-| Split    |     Total |       NER |    Action |        EN |        ZH |     CPREX | USPTO-ORD |   CHEMU |               Included in Repo               |
-| :------- | --------: | --------: | --------: | --------: | --------: | --------: | --------: | ------: | :-------------------------------------------: |
-| Train    |    66,505 |    33,771 |    32,734 |    31,603 |    34,902 |    34,902 |    30,570 |   1,033 |                      —                      |
-| Valid    |     8,197 |     4,162 |     4,035 |     4,017 |     4,180 |     4,180 |     3,890 |     127 |                      —                      |
-| **Test** | **8,270** | **4,199** | **4,071** | **3,970** | **4,300** | **4,300** | **3,842** | **128** | [`test.json`](data/seed-67-grouped/test.json) |
+| Split | Total | NER | Action | EN | ZH | CPREX | USPTO-ORD | CHEMU | File |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Train | 66,281 | 33,659 | 32,622 | 31,515 | 34,766 | 34,766 | 30,482 | 1,033 | [`train.json.gz`](data/seed-67-grouped/train.json.gz) |
+| Valid | 8,197 | 4,162 | 4,035 | 4,017 | 4,180 | 4,180 | 3,890 | 127 | [`valid.json`](data/seed-67-grouped/valid.json) |
+| Test | 8,270 | 4,199 | 4,071 | 3,970 | 4,300 | 4,300 | 3,842 | 128 | [`test.json`](data/seed-67-grouped/test.json) |
+
+To use the training split as JSON, run `gzip -dk data/seed-67-grouped/train.json.gz`.
 
 ---
 
@@ -131,7 +133,7 @@ ChemReX/
 ├── examples/
 │   └── swern_oxidation/                 # End-to-end worked example (text, scheme image, gold mapping, driver script)
 ├── data/
-│   ├── seed-67-grouped/                 # Grouped benchmark test split (test.json), dataset_stats.json, leakage_audit.json
+│   ├── seed-67-grouped/                 # Grouped train, validation, and test splits with split statistics and overlap audit
 │   └── gold/gold_annotations.jsonl      # OpenExp-500 gold annotations (500 records)
 └── eval/
     ├── eval.py                          # Canonical NER + Action metric computation
@@ -281,7 +283,7 @@ This writes `grounding_eval_summary.csv`, `grounding_eval_per_sample.jsonl`, and
 
 ### 2. Bilingual NER & Action Evaluation (Table II & Fig. 3)
 
-The leakage-audited grouped test split (`8,270` instances) is provided at [`data/seed-67-grouped/test.json`](data/seed-67-grouped/test.json).
+The commands below use the current test split of 8,270 instances with updated Chinese NER annotations. A subset of test examples was used to calibrate the annotation prompts and judge selection. To reproduce the paper results, use the test split from the paper release. [Current test split](data/seed-67-grouped/test.json) · [Paper test split](https://github.com/ooolongtea/ChemReX/blob/0fe4aaab8505db1d6372d701da7e098a4471a326/data/seed-67-grouped/test.json)
 
 - **Evaluate a local Qwen3-8B + LoRA checkpoint:**
 
