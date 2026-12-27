@@ -4,7 +4,7 @@
 
 **Official Inference Pipeline and Evaluation Artifacts for IEEE BIBM 2026**
 
-Xingyu Zhou, Xiaohong Zhang, Yuqin Xia, Tao Guo, Jinhe Gou, Haotian Zou, Meng Yan
+Xingyu Zhou, Xiaohong Zhang, Yuqin Xia, Tao Yin, Jinhe Gou, Haotian Zou, Meng Yan
 
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.9-3776AB.svg)](#environment-setup)
 [![Framework](https://img.shields.io/badge/Inference-PyTorch%20%7C%20vLLM-EE4C2C.svg)](#environment-setup)
@@ -325,7 +325,7 @@ If you find ChemReX useful in your research, please cite our IEEE BIBM 2026 pape
 ```bibtex
 @inproceedings{zhou2026chemrex,
   title     = {{ChemReX}: Structure-Grounded Reaction-Record Construction from Drug-Discovery Patents},
-  author    = {Zhou, Xingyu and Zhang, Xiaohong and Xia, Yuqin and Guo, Tao and Gou, Jinhe and Zou, Haotian and Yan, Meng},
+  author    = {Zhou, Xingyu and Zhang, Xiaohong and Xia, Yuqin and Yin, Tao and Gou, Jinhe and Zou, Haotian and Yan, Meng},
   booktitle = {2026 IEEE International Conference on Bioinformatics and Biomedicine (BIBM)},
   year      = {2026}
 }
