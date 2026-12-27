@@ -336,3 +336,4 @@ If you find ChemReX useful in your research, please cite our IEEE BIBM 2026 pape
 ## Acknowledgements
 
 ChemReX builds upon and integrates several open-source projects from the chemical informatics and vision-language communities, including [Qwen3](https://github.com/QwenLM/Qwen3), [vLLM](https://github.com/vllm-project/vllm), [MolDetect & RxnScribe](https://github.com/thomas0809/RxnScribe) (vendored under `pipeline/image/` under the MIT License), [MolScribe](https://github.com/thomas0809/MolScribe), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [OPSIN](https://github.com/dan2097/opsin), [RDKit](https://www.rdkit.org/), and [RXNMapper](https://github.com/rxn4chemistry/rxnmapper).
+
